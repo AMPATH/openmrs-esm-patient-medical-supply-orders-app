@@ -1,4 +1,7 @@
-import { Type, validator, validators } from '@openmrs/esm-framework';
+import { Type, validators } from '@openmrs/esm-framework';
+
+export const accentColors = ['purple', 'cyan', 'teal', 'magenta', 'orange', 'red', 'green', 'gray'] as const;
+export type AccentColor = (typeof accentColors)[number];
 
 export const configSchema = {
   orderTypes: {
@@ -28,6 +31,23 @@ export const configSchema = {
         _elements: {
           _type: Type.UUID,
         },
+      },
+      label: {
+        _type: Type.String,
+        _default: '',
+        _description:
+          "Label shown on the order type's tile in the order basket, translated with the label as the key. Empty shows the order type's name.",
+      },
+      icon: {
+        _type: Type.String,
+        _default: 'omrs-icon-material-order',
+        _description: "Icon shown on the order type's tile, from the OpenMRS icon library.",
+      },
+      accentColor: {
+        _type: Type.String,
+        _default: 'purple',
+        _description: `Accent color of the order type's tile: icon backdrop, left border and top border. One of: ${accentColors.join(', ')}.`,
+        _validators: [validators.oneOf(accentColors)],
       },
     },
     _default: [
@@ -73,6 +93,9 @@ export type ConfigObject = {
     restType: string;
     quantityUnitsConceptUuid: string;
     orderableConceptSets: Array<string>;
+    label: string;
+    icon: string;
+    accentColor: AccentColor;
   }>;
   showReferenceNumberField: boolean;
   quantityUnits: {
