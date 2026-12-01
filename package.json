@@ -5,6 +5,11 @@
   "description": "An OpenMRS seed application for building microfrontends",
   "browser": "dist/openmrs-esm-patient-medical-supply-orders-app.js",
   "main": "src/index.ts",
+  "files": [
+    "dist",
+    "src",
+    "translations"
+  ],
   "source": true,
   "scripts": {
     "start": "openmrs develop",
