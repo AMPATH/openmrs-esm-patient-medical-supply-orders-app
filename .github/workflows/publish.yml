@@ -3,6 +3,8 @@ name: Package Publishing
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   release:
     types:
       - created
@@ -24,8 +26,8 @@ jobs:
       - name: 📦 Install dependencies
         run: yarn install --immutable
 
-      - name: 🔧 Run type checks
-        run: yarn typescript
+      - name: ✅ Lint, type check and test
+        run: yarn verify
 
       - name: 🏗️ Build
         run: yarn build
