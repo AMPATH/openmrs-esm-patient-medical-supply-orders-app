@@ -39,6 +39,9 @@ jobs:
 
   publish-prerelease:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     needs: build
     if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
@@ -49,7 +52,7 @@ jobs:
       - name: 🛠️ Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
+          node-version: '22.x'
           registry-url: 'https://registry.npmjs.org'
 
       - name: 📦 Install dependencies
@@ -65,25 +68,20 @@ jobs:
       - name: 🏗️ Build
         run: yarn build
 
-      - name: 🔐 Verify npm token is available
-        env:
-          NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
-        run: |
-          if [ -z "$NPM_AUTH_TOKEN" ]; then
-            echo "::error::NPM_AUTH_TOKEN secret is not set on this repository. Create an npm Automation token with publish rights and add it under Settings -> Secrets and variables -> Actions as NPM_AUTH_TOKEN."
-            exit 1
-          fi
+      # Trusted publishing (OIDC) needs npm 11.5.1 or later; Node 22 ships with npm 10.
+      - name: ⬆️ Update npm
+        run: npm install -g npm@latest
 
       - name: 📦 Publish to npm
-        run: yarn npm publish --tag next --access public
-        env:
-          YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
-          YARN_NPM_REGISTRY_SERVER: 'https://registry.npmjs.org'
-          YARN_NPM_PUBLISH_REGISTRY: 'https://registry.npmjs.org'
-          YARN_NPM_ALWAYS_AUTH: 'true'
+        # Authenticates with npm trusted publishing (GitHub OIDC); no token is stored.
+        # Yarn 4.3 cannot publish this way, so the npm CLI does it.
+        run: npm publish --tag next --access public
 
   publish-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
     needs: build
     if: ${{ github.event_name == 'release' }}
 
@@ -94,7 +92,7 @@ jobs:
       - name: 🛠️ Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20.x'
+          node-version: '22.x'
           registry-url: 'https://registry.npmjs.org'
 
       - name: 📦 Install dependencies
@@ -110,19 +108,11 @@ jobs:
       - name: 🏗️ Build
         run: yarn build
 
-      - name: 🔐 Verify npm token is available
-        env:
-          NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
-        run: |
-          if [ -z "$NPM_AUTH_TOKEN" ]; then
-            echo "::error::NPM_AUTH_TOKEN secret is not set on this repository. Create an npm Automation token with publish rights and add it under Settings -> Secrets and variables -> Actions as NPM_AUTH_TOKEN."
-            exit 1
-          fi
+      # Trusted publishing (OIDC) needs npm 11.5.1 or later; Node 22 ships with npm 10.
+      - name: ⬆️ Update npm
+        run: npm install -g npm@latest
 
       - name: 📦 Publish to npm with latest tag
-        run: yarn npm publish --tag latest --access public
-        env:
-          YARN_NPM_AUTH_TOKEN: ${{ secrets.NPM_AUTH_TOKEN }}
-          YARN_NPM_REGISTRY_SERVER: 'https://registry.npmjs.org'
-          YARN_NPM_PUBLISH_REGISTRY: 'https://registry.npmjs.org'
-          YARN_NPM_ALWAYS_AUTH: 'true'
+        # Authenticates with npm trusted publishing (GitHub OIDC); no token is stored.
+        # Yarn 4.3 cannot publish this way, so the npm CLI does it.
+        run: npm publish --tag latest --access public
