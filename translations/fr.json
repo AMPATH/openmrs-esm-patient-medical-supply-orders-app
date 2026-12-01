@@ -44,5 +44,6 @@
   "testType": "Type de materiel medical",
   "trySearchingAgain": "Veuillez essayer de chercher à nouveau",
   "tryTo": "Essayez de",
-  "usingADifferentTerm": "chercher avec un autre terme"
+  "usingADifferentTerm": "chercher avec un autre terme",
+  "view": "View"
 }

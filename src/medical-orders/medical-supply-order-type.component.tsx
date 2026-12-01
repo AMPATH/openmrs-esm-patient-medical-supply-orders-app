@@ -7,6 +7,7 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   launchWorkspace2,
+  MaybeIcon,
   showSnackbar,
   useConfig,
   useLayoutType,
@@ -34,18 +35,21 @@ function getWorkspace2StoreActions(): Workspace2StoreActions | null {
 }
 import OrderBasketItemTile from './order-basket-item-tile.component';
 import { prepOrderPostData } from './resources';
-import { type ConfigObject } from '../config-schema';
+import { type AccentColor, type ConfigObject } from '../config-schema';
 import type { MedicalSupplyOrderBasketItem } from './types';
 
 const MedicalSupplyOrderPanel: React.FC<OrderBasketExtensionProps> = ({ patient }) => {
   const { orderTypes } = useConfig<ConfigObject>();
   return (
     <>
-      {orderTypes.map(({ orderTypeUuid, orderableConceptSets }) => (
+      {orderTypes.map(({ orderTypeUuid, orderableConceptSets, label, icon, accentColor }) => (
         <MedicalSupplyOrderType
           key={orderTypeUuid}
           orderTypeUuid={orderTypeUuid}
           orderableConceptSets={orderableConceptSets}
+          label={label}
+          icon={icon}
+          accentColor={accentColor}
           patient={patient}
         />
       ))}
@@ -56,10 +60,19 @@ const MedicalSupplyOrderPanel: React.FC<OrderBasketExtensionProps> = ({ patient 
 interface MedicalSupplyOrderTypeProps {
   orderTypeUuid: string;
   orderableConceptSets: Array<string>;
+  label?: string;
+  icon?: string;
+  accentColor?: AccentColor;
   patient: fhir.Patient;
 }
 
-const MedicalSupplyOrderType: React.FC<MedicalSupplyOrderTypeProps> = ({ orderTypeUuid, patient }) => {
+const MedicalSupplyOrderType: React.FC<MedicalSupplyOrderTypeProps> = ({
+  orderTypeUuid,
+  label,
+  icon,
+  accentColor = 'purple',
+  patient,
+}) => {
   const { t } = useTranslation();
   const isTablet = useLayoutType() === 'tablet';
   const { orderType, isLoadingOrderType } = useOrderType(orderTypeUuid);
@@ -158,17 +171,18 @@ const MedicalSupplyOrderType: React.FC<MedicalSupplyOrderTypeProps> = ({ orderTy
 
   return (
     <Tile
+      data-accent-color={accentColor}
       className={classNames(isTablet ? styles.tabletTile : styles.desktopTile, { [styles.collapsedTile]: !isExpanded })}
     >
       <div className={styles.container}>
         <div className={styles.iconAndLabel}>
-          {/* <RxIcon isTablet={isTablet} /> */}
-          {/* TODO: Add Icon */}
-          <h4 className={styles.heading}>{`${orderType?.display} (${orders.length})`}</h4>
+          <div className={styles.iconBackdrop}>
+            <MaybeIcon icon={icon || 'omrs-icon-material-order'} size={isTablet ? 24 : 16} />
+          </div>
+          <h4 className={styles.heading}>{`${label ? t(label) : orderType?.display} (${orders.length})`}</h4>
         </div>
         <div className={styles.buttonContainer}>
           <Button
-            className={styles.addButton}
             kind="ghost"
             renderIcon={(props: ComponentProps<typeof AddIcon>) => <AddIcon size={16} {...props} />}
             iconDescription={t('add', 'Add')}
@@ -184,9 +198,10 @@ const MedicalSupplyOrderType: React.FC<MedicalSupplyOrderTypeProps> = ({ orderTy
             renderIcon={(props: ComponentProps<typeof ChevronUpIcon>) =>
               isExpanded ? <ChevronUpIcon size={16} {...props} /> : <ChevronDownIcon size={16} {...props} />
             }
-            iconDescription="View"
+            iconDescription={t('view', 'View')}
             disabled={orders.length === 0}
             onClick={() => setIsExpanded(!isExpanded)}
+            size={isTablet ? 'md' : 'sm'}
           >
             {t('add', 'Add')}
           </Button>
