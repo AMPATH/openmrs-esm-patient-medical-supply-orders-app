@@ -40,8 +40,9 @@ import type { MedicalSupplyOrderBasketItem } from './types';
 
 const MedicalSupplyOrderPanel: React.FC<OrderBasketExtensionProps> = ({ patient }) => {
   const { orderTypes } = useConfig<ConfigObject>();
+  const isTablet = useLayoutType() === 'tablet';
   return (
-    <>
+    <div className={classNames(styles.tileList, { [styles.tabletTileList]: isTablet })}>
       {orderTypes.map(({ orderTypeUuid, orderableConceptSets, label, icon, accentColor }) => (
         <MedicalSupplyOrderType
           key={orderTypeUuid}
@@ -53,7 +54,7 @@ const MedicalSupplyOrderPanel: React.FC<OrderBasketExtensionProps> = ({ patient 
           patient={patient}
         />
       ))}
-    </>
+    </div>
   );
 };
 
