@@ -44,12 +44,22 @@ $accents: (
   border-top: 1px solid colors.$purple-20;
   border-right: none;
   padding: 0;
-  margin-top: layout.$spacing-07;
 }
 
 .tabletTile {
   @extend .desktopTile;
-  margin-top: layout.$spacing-05;
+}
+
+// The order basket slot already separates extensions with a gap, so the tiles carry no
+// outer margin; this list spaces our own tiles the same way.
+.tileList {
+  display: flex;
+  flex-direction: column;
+  gap: layout.$spacing-07;
+}
+
+.tabletTileList {
+  gap: layout.$spacing-05;
 }
 
 @each $name, $shades in $accents {
