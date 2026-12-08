@@ -7,7 +7,6 @@ import {
   ChevronDownIcon,
   ChevronUpIcon,
   launchWorkspace2,
-  MaybeIcon,
   showSnackbar,
   useConfig,
   useLayoutType,
@@ -34,6 +33,7 @@ function getWorkspace2StoreActions(): Workspace2StoreActions | null {
   return typeof hook === 'function' ? hook() : null;
 }
 import OrderBasketItemTile from './order-basket-item-tile.component';
+import OrderTypeIcon from './order-type-icon.component';
 import { prepOrderPostData } from './resources';
 import { type AccentColor, type ConfigObject } from '../config-schema';
 import type { MedicalSupplyOrderBasketItem } from './types';
@@ -178,7 +178,7 @@ const MedicalSupplyOrderType: React.FC<MedicalSupplyOrderTypeProps> = ({
       <div className={styles.container}>
         <div className={styles.iconAndLabel}>
           <div className={styles.iconBackdrop}>
-            <MaybeIcon icon={icon || 'omrs-icon-material-order'} size={isTablet ? 24 : 16} />
+            <OrderTypeIcon icon={icon} size={isTablet ? 24 : 16} />
           </div>
           <h4 className={styles.heading}>{`${label ? t(label) : orderType?.display} (${orders.length})`}</h4>
         </div>

@@ -41,7 +41,8 @@ export const configSchema = {
       icon: {
         _type: Type.String,
         _default: 'omrs-icon-material-order',
-        _description: "Icon shown on the order type's tile, from the OpenMRS icon library.",
+        _description:
+          "Icon shown on the order type's tile: an OpenMRS icon library name (e.g. 'omrs-icon-material-order') or one of these Carbon icons: Apple, Box, Cafe, Corn, Drink_01, Drink_02, Fish, Medication, Package, Pills, Restaurant, ShoppingCart, Sprout, Strawberry, Wheat.",
       },
       accentColor: {
         _type: Type.String,
